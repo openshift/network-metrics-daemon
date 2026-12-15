@@ -18,6 +18,7 @@ import (
 	"github.com/openshift/network-metrics-daemon/test/utils/prometheus"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/utils/ptr"
 )
 
 const (
@@ -36,6 +37,8 @@ var metrics = []string{
 	"container_network_transmit_packets_dropped_total",
 }
 
+// Both metricpod fixtures share the PID namespace so CRI-O retains the infra
+// container that cAdvisor uses to report pod-labelled network counters.
 var _ = ginkgo.Describe("NetworkMetricsDaemon", func() {
 	ginkgo.BeforeEach(func() {
 		err := namespaces.Clean(consts.TestingNamespace, client.Client)
@@ -52,6 +55,7 @@ var _ = ginkgo.Describe("NetworkMetricsDaemon", func() {
 					Namespace: consts.TestingNamespace,
 				},
 				Spec: corev1.PodSpec{
+					ShareProcessNamespace: ptr.To(true),
 					Containers: []corev1.Container{
 						{
 							Name:    "c1",
@@ -222,6 +226,7 @@ var _ = ginkgo.Describe("NetworkMetricsDaemon", func() {
 					Namespace: consts.TestingNamespace,
 				},
 				Spec: corev1.PodSpec{
+					ShareProcessNamespace: ptr.To(true),
 					Containers: []corev1.Container{
 						{
 							Name:    "c1",
